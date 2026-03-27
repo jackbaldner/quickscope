@@ -43,13 +43,19 @@ const METRIC_LABELS: Record<string, string> = {
 
 const IS_PCT = new Set(['d1Retention','d7Retention','d14Retention','d30Retention','d60Retention','d90Retention','d7Roas','d14Roas','d30Roas','d60Roas','d90Roas','d180Roas','d365Roas'])
 const IS_USD = new Set(['cpi','ltv','uaSpend','revenue','arpu'])
+const IS_INT = new Set(['dau','mau'])
 
 function fmt(key: string, v: number) {
-  if (IS_PCT.has(key)) return `${(v * 100).toFixed(1)}%`
+  if (IS_PCT.has(key)) return `${v.toFixed(1)}%`
   if (IS_USD.has(key)) {
     if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`
     if (v >= 1000) return `$${(v / 1000).toFixed(1)}K`
     return `$${v.toFixed(2)}`
+  }
+  if (IS_INT.has(key)) {
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
+    if (v >= 1000) return `${(v / 1000).toFixed(1)}K`
+    return v.toLocaleString()
   }
   return v.toLocaleString()
 }
@@ -516,17 +522,17 @@ export default function HomeContent() {
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>n={stat.count}</span>
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
-                        <div style={{ textAlign: 'center', padding: '9px 6px', background: 'rgba(88,166,255,0.08)', border: '1px solid rgba(88,166,255,0.18)', borderRadius: '8px' }}>
+                        <div style={{ textAlign: 'center', padding: '9px 4px', background: 'rgba(88,166,255,0.08)', border: '1px solid rgba(88,166,255,0.18)', borderRadius: '8px', overflow: 'hidden', minWidth: 0 }}>
                           <div style={{ fontSize: '10px', color: '#58a6ff', fontWeight: 600, marginBottom: '4px' }}>P25</div>
-                          <div style={{ fontSize: '13px', fontWeight: 700, color: '#58a6ff', fontFamily: 'var(--font-geist-mono)' }}>{fmt(key, stat.p25)}</div>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#58a6ff', fontFamily: 'var(--font-geist-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmt(key, stat.p25)}</div>
                         </div>
-                        <div style={{ textAlign: 'center', padding: '9px 6px', background: 'var(--accent-dim)', border: '1px solid var(--accent-border)', borderRadius: '8px' }}>
+                        <div style={{ textAlign: 'center', padding: '9px 4px', background: 'var(--accent-dim)', border: '1px solid var(--accent-border)', borderRadius: '8px', overflow: 'hidden', minWidth: 0 }}>
                           <div style={{ fontSize: '10px', color: 'var(--accent)', fontWeight: 600, marginBottom: '4px' }}>MED</div>
-                          <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--accent)', fontFamily: 'var(--font-geist-mono)' }}>{fmt(key, stat.median)}</div>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent)', fontFamily: 'var(--font-geist-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmt(key, stat.median)}</div>
                         </div>
-                        <div style={{ textAlign: 'center', padding: '9px 6px', background: 'rgba(63,185,80,0.08)', border: '1px solid rgba(63,185,80,0.18)', borderRadius: '8px' }}>
+                        <div style={{ textAlign: 'center', padding: '9px 4px', background: 'rgba(63,185,80,0.08)', border: '1px solid rgba(63,185,80,0.18)', borderRadius: '8px', overflow: 'hidden', minWidth: 0 }}>
                           <div style={{ fontSize: '10px', color: '#3fb950', fontWeight: 600, marginBottom: '4px' }}>P75</div>
-                          <div style={{ fontSize: '13px', fontWeight: 700, color: '#3fb950', fontFamily: 'var(--font-geist-mono)' }}>{fmt(key, stat.p75)}</div>
+                          <div style={{ fontSize: '12px', fontWeight: 700, color: '#3fb950', fontFamily: 'var(--font-geist-mono)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fmt(key, stat.p75)}</div>
                         </div>
                       </div>
                     </div>
@@ -551,7 +557,13 @@ export default function HomeContent() {
                     </p>
                   </div>
                   <div style={{ overflowX: 'auto' }}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                      <colgroup>
+                        <col style={{ width: '110px' }} />
+                        <col style={{ width: '100px' }} />
+                        <col style={{ width: '90px' }} />
+                        {statsEntries.slice(0, 5).map(([k]) => <col key={k} />)}
+                      </colgroup>
                       <thead>
                         <tr>
                           {['ID', 'Genre', 'Platform', ...statsEntries.slice(0, 5).map(([k]) => METRIC_LABELS[k] ?? k)].map((h, i) => (
@@ -561,7 +573,7 @@ export default function HomeContent() {
                               textAlign: i >= 3 ? 'right' : 'left',
                               borderBottom: '1px solid var(--border)',
                               background: 'rgba(22,27,34,0.5)',
-                              whiteSpace: 'nowrap',
+                              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                             }}>{h}</th>
                           ))}
                         </tr>
@@ -574,14 +586,15 @@ export default function HomeContent() {
                             onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
                             onMouseLeave={(e) => (e.currentTarget.style.background = '')}
                           >
-                            <td style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)' }}>{String(r.companyName)}</td>
-                            <td style={{ padding: '10px 14px', fontSize: '13px', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle)' }}>{String(r.genre ?? '—')}</td>
-                            <td style={{ padding: '10px 14px', fontSize: '13px', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle)' }}>{String(r.platform ?? '—')}</td>
+                            <td style={{ padding: '10px 14px', fontSize: '12px', color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(r.companyName)}</td>
+                            <td style={{ padding: '10px 14px', fontSize: '13px', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(r.genre ?? '—')}</td>
+                            <td style={{ padding: '10px 14px', fontSize: '13px', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{String(r.platform ?? '—')}</td>
                             {statsEntries.slice(0, 5).map(([key]) => (
                               <td key={key} style={{
                                 padding: '10px 14px', fontSize: '12px', textAlign: 'right',
                                 fontFamily: 'var(--font-geist-mono)', color: 'var(--text-primary)',
                                 borderBottom: '1px solid var(--border-subtle)',
+                                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                               }}>
                                 {r[key] != null ? fmt(key, r[key] as number) : '—'}
                               </td>

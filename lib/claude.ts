@@ -58,8 +58,8 @@ Return a JSON object with these exact keys (omit any you can't find):
 - geo: geography (e.g. "US", "Global", "Tier 1")
 - stage: "Soft Launch", "Global Launch", or "Mature"
 - measureDate: ISO date string if a date is visible
-- d1Retention, d3Retention, d7Retention, d14Retention, d30Retention, d60Retention, d90Retention: retention percentages as decimals (e.g. 0.45 for 45%)
-- d7Roas, d14Roas, d30Roas, d60Roas, d90Roas, d180Roas, d365Roas: ROAS as decimals (e.g. 0.85 for 85%)
+- d1Retention, d3Retention, d7Retention, d14Retention, d30Retention, d60Retention, d90Retention: retention as percentages 0-100 (e.g. 45 for 45%)
+- d7Roas, d14Roas, d30Roas, d60Roas, d90Roas, d180Roas, d365Roas: ROAS as percentages 0-100+ (e.g. 85 for 85%)
 - cpi: cost per install in USD
 - ltv: lifetime value in USD
 - dau: daily active users (integer)
