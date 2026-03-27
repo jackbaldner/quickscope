@@ -42,11 +42,11 @@ export default function GridBackground() {
         if (dist < GLOW_RADIUS) {
           const t = 1 - dist / GLOW_RADIUS
           const intensity = t * t
-          el.style.backgroundColor = `rgba(255,255,255,${(intensity * 0.012).toFixed(4)})`
-          el.style.borderColor = `rgba(255,255,255,${(intensity * 0.035).toFixed(4)})`
+          el.style.backgroundColor = `rgba(255,255,255,${(intensity * 0.05).toFixed(4)})`
+          el.style.borderColor = `rgba(255,255,255,${(0.025 + intensity * 0.015).toFixed(4)})`
         } else {
-          el.style.backgroundColor = ''
-          el.style.borderColor = ''
+          el.style.backgroundColor = 'rgba(255,255,255,0)'
+          el.style.borderColor = 'rgba(255,255,255,0.025)'
         }
       }
       rafRef.current = null
@@ -98,8 +98,8 @@ export default function GridBackground() {
           data-cell=""
           style={{
             border: '1px solid rgba(255,255,255,0.025)',
-            backgroundColor: 'transparent',
-            transition: 'background-color 0.4s ease, border-color 0.4s ease',
+            backgroundColor: 'rgba(255,255,255,0)',
+            transition: 'background-color 0.15s ease, border-color 0.15s ease',
           }}
         />
       ))}
