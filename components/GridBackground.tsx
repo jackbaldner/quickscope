@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 const CELL_SIZE = 60
-const GLOW_RADIUS = 200
+const GLOW_RADIUS = 180
 
 // Generous cell count — covers up to 2560×1440 + overflow
 const COLS = Math.ceil(2560 / CELL_SIZE) + 2
@@ -42,8 +42,8 @@ export default function GridBackground() {
         if (dist < GLOW_RADIUS) {
           const t = 1 - dist / GLOW_RADIUS
           const intensity = t * t
-          el.style.backgroundColor = `rgba(0,229,160,${(intensity * 0.11).toFixed(3)})`
-          el.style.borderColor = `rgba(0,229,160,${(intensity * 0.38).toFixed(3)})`
+          el.style.backgroundColor = `rgba(255,255,255,${(intensity * 0.025).toFixed(4)})`
+          el.style.borderColor = `rgba(255,255,255,${(intensity * 0.07).toFixed(4)})`
         } else {
           el.style.backgroundColor = ''
           el.style.borderColor = ''
@@ -97,9 +97,9 @@ export default function GridBackground() {
           key={i}
           data-cell=""
           style={{
-            border: '1px solid rgba(48,54,61,0.55)',
+            border: '1px solid rgba(255,255,255,0.025)',
             backgroundColor: 'transparent',
-            transition: 'background-color 0.35s ease, border-color 0.35s ease',
+            transition: 'background-color 0.4s ease, border-color 0.4s ease',
           }}
         />
       ))}
