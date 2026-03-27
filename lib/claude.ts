@@ -149,6 +149,53 @@ Valid metrics: d1Retention, d7Retention, d30Retention, d7Roas, d30Roas, d90Roas,
 
 Return valid JSON only.`
 
+const METRIC_DISPLAY: Record<string, string> = {
+  d1Retention: 'D1 Retention', d7Retention: 'D7 Retention', d30Retention: 'D30 Retention',
+  d7Roas: 'D7 ROAS', d30Roas: 'D30 ROAS', d90Roas: 'D90 ROAS',
+  cpi: 'CPI', ltv: 'LTV', dau: 'DAU', mau: 'MAU',
+}
+
+function ordinalSuffix(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd']
+  const v = n % 100
+  return n + (s[(v - 20) % 10] || s[v] || s[0])
+}
+
+export interface BenchmarkComparison {
+  key: string
+  value: number
+  p25: number
+  median: number
+  p75: number
+  rank: number
+  peerCount: number
+}
+
+export async function generateBenchmarkNarrative(
+  companyName: string | null,
+  comparisons: BenchmarkComparison[],
+  genre: string,
+  subgenre: string | null,
+  peerCount: number
+): Promise<string> {
+  const context = subgenre ?? genre
+  const subject = companyName ? `${companyName}` : 'This company'
+  const lines = comparisons
+    .map(c => `${METRIC_DISPLAY[c.key] ?? c.key}: ${c.value} (${ordinalSuffix(c.rank)} percentile; median is ${c.median})`)
+    .join('\n')
+
+  const response = await claude.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 300,
+    messages: [{
+      role: 'user',
+      content: `You are a gaming analyst at Griffin Gaming Partners (VC firm). Write 2-3 sentences summarizing how ${subject}'s metrics compare to ${peerCount} ${context} games in the database. Be specific — mention standout strengths and weaknesses by name. Use concise, analytical language suitable for a deal memo.\n\nMetrics:\n${lines}`,
+    }],
+  })
+
+  return response.content[0].type === 'text' ? response.content[0].text : ''
+}
+
 export async function parseNLQuery(query: string): Promise<QueryResult> {
   const response = await claude.messages.create({
     model: 'claude-sonnet-4-6',

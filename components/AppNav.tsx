@@ -6,6 +6,7 @@ import { useUpload } from '@/lib/upload-context'
 
 const NAV = [
   { href: '/ingest', label: 'Input Metrics' },
+  { href: '/benchmark', label: 'Benchmark' },
   { href: '/browse', label: 'Review Metrics' },
 ]
 
