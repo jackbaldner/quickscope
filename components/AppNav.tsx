@@ -4,9 +4,8 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 
 const NAV = [
-  { href: '/browse', label: 'Browse' },
-  { href: '/query', label: 'Query' },
-  { href: '/ingest', label: 'Ingest' },
+  { href: '/ingest', label: 'Input Metrics' },
+  { href: '/browse', label: 'Review Metrics' },
 ]
 
 export default function AppNav() {
@@ -38,7 +37,7 @@ export default function AppNav() {
       zIndex: 50,
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
-        <Link href="/browse" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
           <img src="/logo.svg" alt="" style={{ width: '20px', height: '20px' }} />
           <span style={{ fontWeight: 700, fontSize: '15px', letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
             Quickscope
@@ -47,7 +46,7 @@ export default function AppNav() {
 
         <div style={{ display: 'flex', gap: '2px' }}>
           {NAV.map(({ href, label }) => {
-            const active = pathname === href || pathname.startsWith(href + '/')
+            const active = pathname === href
             return (
               <Link
                 key={href}
