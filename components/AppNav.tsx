@@ -39,7 +39,7 @@ export default function AppNav() {
       <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
         <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
           <img src="/logo.svg" alt="" style={{ width: '20px', height: '20px' }} />
-          <span style={{ fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '13px', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-primary)' }}>
+          <span style={{ fontFamily: "'Orbitron', sans-serif", fontWeight: 700, fontSize: '13px', letterSpacing: '0.15em', textTransform: 'uppercase' as const, color: 'var(--text-primary)' }}>
             Quickscope
           </span>
         </Link>

@@ -56,7 +56,7 @@ export default function LoginPage() {
           }}>
             <img src="/logo.svg" alt="Quickscope" style={{ width: '32px', height: '32px' }} />
           </div>
-          <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: '24px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 6px' }}>
+          <h1 style={{ fontFamily: "'Orbitron', sans-serif", fontSize: '24px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase' as const, color: 'var(--text-primary)', margin: '0 0 6px' }}>
             Quickscope
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>

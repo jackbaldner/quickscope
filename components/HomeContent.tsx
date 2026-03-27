@@ -189,7 +189,7 @@ export default function HomeContent() {
             fontWeight: 900,
             color: 'var(--text-primary)',
             letterSpacing: '0.15em',
-            textTransform: 'uppercase',
+            textTransform: 'uppercase' as const,
             margin: '0 0 8px',
             lineHeight: 1.2,
           }}>
