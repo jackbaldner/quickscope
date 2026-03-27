@@ -1,0 +1,93 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+
+const NAV = [
+  { href: '/browse', label: 'Browse' },
+  { href: '/query', label: 'Query' },
+  { href: '/ingest', label: 'Ingest' },
+]
+
+export default function AppNav() {
+  const pathname = usePathname()
+  const router = useRouter()
+
+  async function handleLogout() {
+    await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'logout' }),
+    })
+    router.push('/login')
+  }
+
+  return (
+    <nav style={{
+      height: '56px',
+      borderBottom: '1px solid var(--border)',
+      background: 'rgba(13,17,23,0.85)',
+      backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 24px',
+      position: 'sticky',
+      top: 0,
+      zIndex: 50,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
+        <Link href="/browse" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+          <img src="/logo.svg" alt="" style={{ width: '20px', height: '20px' }} />
+          <span style={{ fontWeight: 700, fontSize: '15px', letterSpacing: '-0.3px', color: 'var(--text-primary)' }}>
+            Quickscope
+          </span>
+        </Link>
+
+        <div style={{ display: 'flex', gap: '2px' }}>
+          {NAV.map(({ href, label }) => {
+            const active = pathname === href || pathname.startsWith(href + '/')
+            return (
+              <Link
+                key={href}
+                href={href}
+                style={{
+                  padding: '6px 14px',
+                  borderRadius: '7px',
+                  fontSize: '13px',
+                  fontWeight: active ? 600 : 400,
+                  textDecoration: 'none',
+                  background: active ? 'var(--bg-elevated)' : 'transparent',
+                  color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  border: active ? '1px solid var(--border)' : '1px solid transparent',
+                  transition: 'all 0.15s',
+                }}
+              >
+                {label}
+              </Link>
+            )
+          })}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-geist-mono)' }}>
+          GGP · Internal
+        </span>
+        <button
+          onClick={handleLogout}
+          style={{
+            fontSize: '12px', color: 'var(--text-muted)', background: 'none',
+            border: 'none', cursor: 'pointer', padding: '4px 8px',
+            borderRadius: '6px', transition: 'color 0.15s',
+          }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
+        >
+          Sign out
+        </button>
+      </div>
+    </nav>
+  )
+}

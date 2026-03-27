@@ -1,0 +1,53 @@
+-- CreateTable
+CREATE TABLE "metric_records" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    "companyName" TEXT,
+    "companySlug" TEXT,
+    "genre" TEXT NOT NULL,
+    "subgenre" TEXT,
+    "platform" TEXT,
+    "geo" TEXT,
+    "stage" TEXT,
+    "measureDate" DATETIME,
+    "d1Retention" REAL,
+    "d3Retention" REAL,
+    "d7Retention" REAL,
+    "d14Retention" REAL,
+    "d30Retention" REAL,
+    "d60Retention" REAL,
+    "d90Retention" REAL,
+    "d7Roas" REAL,
+    "d14Roas" REAL,
+    "d30Roas" REAL,
+    "d60Roas" REAL,
+    "d90Roas" REAL,
+    "d180Roas" REAL,
+    "d365Roas" REAL,
+    "cpi" REAL,
+    "ltv" REAL,
+    "dau" INTEGER,
+    "mau" INTEGER,
+    "uaSpend" REAL,
+    "revenue" REAL,
+    "arpu" REAL,
+    "sourceFile" TEXT,
+    "sourceType" TEXT,
+    "notes" TEXT,
+    "extractedBy" TEXT,
+    "confidence" REAL
+);
+
+-- CreateTable
+CREATE TABLE "ingest_jobs" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    "filename" TEXT NOT NULL,
+    "fileType" TEXT NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "recordsCreated" INTEGER NOT NULL DEFAULT 0,
+    "errorMsg" TEXT,
+    "rawExtract" TEXT
+);
