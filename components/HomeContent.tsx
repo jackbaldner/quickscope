@@ -184,7 +184,7 @@ export default function HomeContent() {
             <img src="/logo.svg" alt="" style={{ width: '28px', height: '28px' }} />
           </div>
           <h1 style={{
-            fontFamily: "'Orbitron', sans-serif",
+            fontFamily: "var(--font-orbitron), sans-serif",
             fontSize: '28px',
             fontWeight: 900,
             color: 'var(--text-primary)',
