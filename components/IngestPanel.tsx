@@ -120,7 +120,7 @@ export default function IngestPanel() {
 
     if (res.ok) {
       setForm({})
-      router.push('/browse')
+      router.push('/')
     }
     setSaving(false)
   }
