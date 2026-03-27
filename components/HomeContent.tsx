@@ -184,12 +184,14 @@ export default function HomeContent() {
             <img src="/logo.svg" alt="" style={{ width: '28px', height: '28px' }} />
           </div>
           <h1 style={{
-            fontSize: '32px',
-            fontWeight: 700,
+            fontFamily: "'Orbitron', sans-serif",
+            fontSize: '28px',
+            fontWeight: 900,
             color: 'var(--text-primary)',
-            letterSpacing: '-0.6px',
+            letterSpacing: '0.15em',
+            textTransform: 'uppercase',
             margin: '0 0 8px',
-            lineHeight: 1.1,
+            lineHeight: 1.2,
           }}>
             Quickscope
           </h1>
