@@ -22,7 +22,8 @@ export async function POST(request: Request) {
         extractedBy: 'manual',
       },
     })
-    return Response.json({ ok: true, records: [record] })
+    const benchmark = await computeBenchmark(record)
+    return Response.json({ ok: true, records: [record], benchmark })
   }
 
   // File upload
@@ -73,7 +74,8 @@ export async function POST(request: Request) {
       },
     })
 
-    return Response.json({ ok: true, jobId: job.id, records })
+    const benchmark = records.length > 0 ? await computeBenchmark(records[0]) : null
+    return Response.json({ ok: true, jobId: job.id, records, benchmark })
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Unknown error'
     await prisma.ingestJob.update({
@@ -214,4 +216,63 @@ function toFloat(v: unknown): number | undefined {
 function toInt(v: unknown): number | undefined {
   const n = parseInt(String(v), 10)
   return isNaN(n) ? undefined : n
+}
+
+const BENCHMARK_KEYS = [
+  'd1Retention', 'd7Retention', 'd30Retention',
+  'd7Roas', 'd30Roas', 'd90Roas',
+  'cpi', 'ltv', 'dau', 'mau',
+]
+
+interface BenchmarkInsight {
+  key: string
+  value: number
+  rank: number
+  peerCount: number
+}
+
+interface BenchmarkResult {
+  genre: string
+  subgenre: string | null
+  peerCount: number
+  insights: BenchmarkInsight[]
+}
+
+async function computeBenchmark(record: Record<string, unknown>): Promise<BenchmarkResult> {
+  const genre = record.genre as string
+  const subgenre = record.subgenre as string | null | undefined
+  const id = record.id as string
+
+  const where: Record<string, unknown> = { genre, id: { not: id } }
+  if (subgenre) where.subgenre = subgenre
+
+  const peers = await prisma.metricRecord.findMany({ where })
+
+  const insights: BenchmarkInsight[] = []
+  for (const key of BENCHMARK_KEYS) {
+    const value = record[key]
+    if (typeof value !== 'number' || isNaN(value)) continue
+
+    const peerValues = peers
+      .map((p) => (p as Record<string, unknown>)[key])
+      .filter((v): v is number => typeof v === 'number' && !isNaN(v))
+      .sort((a, b) => a - b)
+
+    if (peerValues.length < 1) continue
+
+    const rank = percentileRank(peerValues, value)
+    insights.push({ key, value, rank, peerCount: peerValues.length })
+  }
+
+  return {
+    genre,
+    subgenre: subgenre ?? null,
+    peerCount: peers.length,
+    insights,
+  }
+}
+
+function percentileRank(sorted: number[], value: number): number {
+  const below = sorted.filter((v) => v < value).length
+  return Math.round((below / sorted.length) * 100)
 }

@@ -6,18 +6,65 @@ import { GENRES, SUBGENRES, PLATFORMS, STAGES, GEOS } from '@/lib/constants'
 
 type Tab = 'upload' | 'manual'
 
+interface BenchmarkInsight {
+  key: string
+  value: number
+  rank: number
+  peerCount: number
+}
+
+interface BenchmarkResult {
+  genre: string
+  subgenre?: string | null
+  peerCount: number
+  insights: BenchmarkInsight[]
+}
+
+const METRIC_LABELS: Record<string, string> = {
+  d1Retention: 'D1 Retention', d7Retention: 'D7 Retention', d30Retention: 'D30 Retention',
+  d7Roas: 'D7 ROAS', d30Roas: 'D30 ROAS', d90Roas: 'D90 ROAS',
+  cpi: 'CPI', ltv: 'LTV', dau: 'DAU', mau: 'MAU',
+}
+
+function fmtBenchmark(key: string, v: number): string {
+  const pct = new Set(['d1Retention','d7Retention','d14Retention','d30Retention','d60Retention','d90Retention','d7Roas','d14Roas','d30Roas','d60Roas','d90Roas','d180Roas','d365Roas'])
+  const usd = new Set(['cpi','ltv','uaSpend','revenue','arpu'])
+  if (pct.has(key)) return `${v.toFixed(1)}%`
+  if (usd.has(key)) {
+    if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`
+    if (v >= 1000) return `$${(v / 1000).toFixed(1)}K`
+    return `$${v.toFixed(2)}`
+  }
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`
+  if (v >= 1000) return `${(v / 1000).toFixed(1)}K`
+  return v.toLocaleString()
+}
+
+function ordinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd']
+  const v = n % 100
+  return n + (s[(v - 20) % 10] || s[v] || s[0])
+}
+
+function rankColor(rank: number): string {
+  if (rank >= 75) return '#3fb950'
+  if (rank >= 50) return '#00E5A0'
+  if (rank >= 25) return '#f0883e'
+  return '#f85149'
+}
+
 const METRIC_FIELDS = [
-  { key: 'd1Retention', label: 'D1 Retention', hint: '0–1, e.g. 0.45' },
-  { key: 'd7Retention', label: 'D7 Retention', hint: '' },
-  { key: 'd14Retention', label: 'D14 Retention', hint: '' },
-  { key: 'd30Retention', label: 'D30 Retention', hint: '' },
-  { key: 'd60Retention', label: 'D60 Retention', hint: '' },
-  { key: 'd90Retention', label: 'D90 Retention', hint: '' },
-  { key: 'd7Roas', label: 'D7 ROAS', hint: '0–1, e.g. 0.85' },
-  { key: 'd30Roas', label: 'D30 ROAS', hint: '' },
-  { key: 'd90Roas', label: 'D90 ROAS', hint: '' },
-  { key: 'd180Roas', label: 'D180 ROAS', hint: '' },
-  { key: 'd365Roas', label: 'D365 ROAS', hint: '' },
+  { key: 'd1Retention', label: 'D1 Retention', hint: '0–100, e.g. 45' },
+  { key: 'd7Retention', label: 'D7 Retention', hint: '0–100, e.g. 25' },
+  { key: 'd14Retention', label: 'D14 Retention', hint: '0–100, e.g. 18' },
+  { key: 'd30Retention', label: 'D30 Retention', hint: '0–100, e.g. 12' },
+  { key: 'd60Retention', label: 'D60 Retention', hint: '0–100, e.g. 8' },
+  { key: 'd90Retention', label: 'D90 Retention', hint: '0–100, e.g. 5' },
+  { key: 'd7Roas', label: 'D7 ROAS', hint: '0–200+, e.g. 25' },
+  { key: 'd30Roas', label: 'D30 ROAS', hint: '0–200+, e.g. 85' },
+  { key: 'd90Roas', label: 'D90 ROAS', hint: '0–200+, e.g. 120' },
+  { key: 'd180Roas', label: 'D180 ROAS', hint: '0–200+, e.g. 150' },
+  { key: 'd365Roas', label: 'D365 ROAS', hint: '0–200+, e.g. 180' },
   { key: 'cpi', label: 'CPI ($)', hint: 'Cost per install' },
   { key: 'ltv', label: 'LTV ($)', hint: 'Lifetime value' },
   { key: 'dau', label: 'DAU', hint: 'Daily active users' },
@@ -26,6 +73,56 @@ const METRIC_FIELDS = [
   { key: 'revenue', label: 'Revenue ($/mo)', hint: 'Monthly revenue' },
   { key: 'arpu', label: 'ARPU ($)', hint: 'Avg revenue per user' },
 ]
+
+function BenchmarkPanel({ result }: { result: BenchmarkResult }) {
+  const context = result.subgenre ?? result.genre
+  const hasInsights = result.insights.length > 0
+
+  return (
+    <div style={{
+      background: 'rgba(0,229,160,0.04)',
+      border: '1px solid rgba(0,229,160,0.18)',
+      borderRadius: '12px',
+      padding: '16px 18px',
+      marginTop: '4px',
+    }}>
+      <p style={{ fontSize: '12px', fontWeight: 600, color: 'var(--accent)', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+        Benchmark Comparison
+      </p>
+      {!hasInsights || result.peerCount === 0 ? (
+        <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0 }}>
+          You&apos;re one of the first {context} entries — more comparisons available as the database grows.
+        </p>
+      ) : (
+        <>
+          <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 12px' }}>
+            vs {result.peerCount} other {context} {result.peerCount === 1 ? 'game' : 'games'}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {result.insights.map(({ key, value, rank }) => (
+              <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                <span style={{ fontSize: '12px', color: 'var(--text-secondary)', minWidth: '90px' }}>
+                  {METRIC_LABELS[key] ?? key}
+                </span>
+                <span style={{ fontSize: '12px', fontFamily: 'var(--font-geist-mono)', color: 'var(--text-primary)' }}>
+                  {fmtBenchmark(key, value)}
+                </span>
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
+                  <div style={{ flex: 1, maxWidth: '100px', height: '4px', background: 'var(--border)', borderRadius: '2px', overflow: 'hidden' }}>
+                    <div style={{ width: `${rank}%`, height: '100%', background: rankColor(rank), borderRadius: '2px', transition: 'width 0.4s ease' }} />
+                  </div>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: rankColor(rank), minWidth: '42px', textAlign: 'right' }}>
+                    {ordinal(rank)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
 
 const CARD: React.CSSProperties = {
   background: 'var(--bg-surface)',
@@ -77,21 +174,29 @@ export default function IngestPanel() {
 
   const [form, setForm] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
+  const [benchmarkResult, setBenchmarkResult] = useState<BenchmarkResult | null>(null)
+  const [manualSaved, setManualSaved] = useState(false)
 
   async function handleFileUpload(file: File) {
     setUploading(true)
     setUploadResult(null)
+    setBenchmarkResult(null)
 
-    const fd = new FormData()
-    fd.append('file', file)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
 
-    const res = await fetch('/api/ingest', { method: 'POST', body: fd })
-    const data = await res.json()
+      const res = await fetch('/api/ingest', { method: 'POST', body: fd })
+      const data = await res.json()
 
-    if (res.ok) {
-      setUploadResult({ ok: true, message: `Extracted ${data.records?.length ?? 0} records`, records: data.records?.length })
-    } else {
-      setUploadResult({ ok: false, message: data.error ?? 'Upload failed' })
+      if (res.ok) {
+        setUploadResult({ ok: true, message: `Extracted ${data.records?.length ?? 0} records`, records: data.records?.length })
+        if (data.benchmark) setBenchmarkResult(data.benchmark)
+      } else {
+        setUploadResult({ ok: false, message: data.error ?? 'Upload failed' })
+      }
+    } catch (err) {
+      setUploadResult({ ok: false, message: err instanceof Error ? err.message : 'Network error — check your connection' })
     }
     setUploading(false)
   }
@@ -106,21 +211,28 @@ export default function IngestPanel() {
   async function handleManualSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
+    setBenchmarkResult(null)
+    setManualSaved(false)
 
     const body: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(form)) {
       if (v !== '') body[k] = v
     }
 
-    const res = await fetch('/api/ingest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
+    try {
+      const res = await fetch('/api/ingest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
 
-    if (res.ok) {
-      setForm({})
-      router.push('/')
+      const data = await res.json()
+      if (res.ok) {
+        setManualSaved(true)
+        if (data.benchmark) setBenchmarkResult(data.benchmark)
+      }
+    } catch {
+      // silent — form stays editable
     }
     setSaving(false)
   }
@@ -223,6 +335,8 @@ export default function IngestPanel() {
                 )}
               </div>
             )}
+
+            {benchmarkResult && <BenchmarkPanel result={benchmarkResult} />}
           </div>
         )}
 
@@ -313,17 +427,29 @@ export default function IngestPanel() {
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')} onBlur={(e) => (e.target.style.borderColor = 'var(--border)')} />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              {manualSaved && (
+                <div style={{ display: 'flex', gap: '12px', fontSize: '12px' }}>
+                  <a href="/browse" style={{ color: 'var(--accent)', textDecoration: 'none' }}>View in database →</a>
+                  <button type="button" onClick={() => { setForm({}); setManualSaved(false); setBenchmarkResult(null) }}
+                    style={{ fontSize: '12px', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+                    Add another
+                  </button>
+                </div>
+              )}
               <button type="submit" disabled={saving} style={{
+                marginLeft: 'auto',
                 padding: '9px 20px', fontSize: '13px', fontWeight: 600,
                 background: saving ? 'var(--accent-dim)' : 'var(--accent)',
                 color: saving ? 'var(--accent)' : '#0d1117',
                 border: saving ? '1px solid var(--accent-border)' : '1px solid transparent',
                 borderRadius: '8px', cursor: saving ? 'not-allowed' : 'pointer', transition: 'all 0.15s',
               }}>
-                {saving ? 'Saving...' : 'Save Record →'}
+                {saving ? 'Saving...' : manualSaved ? 'Saved ✓' : 'Save Record →'}
               </button>
             </div>
+
+            {benchmarkResult && <BenchmarkPanel result={benchmarkResult} />}
           </form>
         )}
       </div>
