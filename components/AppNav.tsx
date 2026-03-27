@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { useUpload } from '@/lib/upload-context'
 
 const NAV = [
   { href: '/ingest', label: 'Input Metrics' },
@@ -11,6 +12,7 @@ const NAV = [
 export default function AppNav() {
   const pathname = usePathname()
   const router = useRouter()
+  const { isUploading, uploadFile } = useUpload()
 
   async function handleLogout() {
     await fetch('/api/auth', {
@@ -47,10 +49,12 @@ export default function AppNav() {
         <div style={{ display: 'flex', gap: '2px' }}>
           {NAV.map(({ href, label }) => {
             const active = pathname === href
+            const showDot = href === '/ingest' && isUploading
             return (
               <Link
                 key={href}
                 href={href}
+                title={showDot ? `Processing: ${uploadFile ?? 'file'}` : undefined}
                 style={{
                   padding: '6px 14px',
                   borderRadius: '7px',
@@ -61,13 +65,34 @@ export default function AppNav() {
                   color: active ? 'var(--text-primary)' : 'var(--text-secondary)',
                   border: active ? '1px solid var(--border)' : '1px solid transparent',
                   transition: 'all 0.15s',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
                 }}
               >
                 {label}
+                {showDot && (
+                  <span style={{
+                    display: 'inline-block',
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: '#58a6ff',
+                    animation: 'navDotPulse 1s ease-in-out infinite',
+                    flexShrink: 0,
+                  }} />
+                )}
               </Link>
             )
           })}
         </div>
+
+        <style>{`
+          @keyframes navDotPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+          }
+        `}</style>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
