@@ -95,7 +95,8 @@ export async function extractMetricsFromImage(
 
   const text = response.content[0].type === 'text' ? response.content[0].text : ''
   try {
-    const parsed = JSON.parse(text)
+    const cleaned = text.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
+    const parsed = JSON.parse(cleaned)
     return Array.isArray(parsed) ? parsed : [parsed]
   } catch {
     return []
@@ -116,7 +117,8 @@ export async function extractMetricsFromText(text: string): Promise<ExtractedMet
 
   const responseText = response.content[0].type === 'text' ? response.content[0].text : ''
   try {
-    const parsed = JSON.parse(responseText)
+    const cleaned = responseText.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
+    const parsed = JSON.parse(cleaned)
     return Array.isArray(parsed) ? parsed : [parsed]
   } catch {
     return []

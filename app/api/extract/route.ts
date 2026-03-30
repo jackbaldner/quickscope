@@ -69,11 +69,20 @@ async function extractFromFile(file: File, buffer: Buffer): Promise<ExtractedMet
   }
 
   if (type === 'application/pdf' || file.name.endsWith('.pdf')) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const pdfParse = (await import('pdf-parse')) as any
-    const parseFn = pdfParse.default ?? pdfParse
-    const data = await parseFn(buffer)
-    return extractMetricsFromText(`PDF content:\n${data.text}`)
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const pdfParse = (await import('pdf-parse')) as any
+      const parseFn = pdfParse.default ?? pdfParse
+      const data = await parseFn(buffer)
+      if (data.text?.trim()) {
+        return extractMetricsFromText(`PDF content:\n${data.text}`)
+      }
+    } catch {
+      // pdf-parse can fail in serverless (fs access) — fall through to Vision
+    }
+    // Fallback: send PDF as base64 to Claude Vision
+    const base64 = buffer.toString('base64')
+    return extractMetricsFromImage(base64, 'image/jpeg')
   }
 
   if (
