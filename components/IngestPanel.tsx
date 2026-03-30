@@ -260,6 +260,14 @@ export default function IngestPanel() {
   }, [phase])
 
   async function handleFileSelect(file: File) {
+    // Warn before uploading files that will likely hit Vercel's 4.5MB body limit
+    if (file.size > 4 * 1024 * 1024) {
+      setSelectedFile({ name: file.name, size: file.size })
+      setPhase('error')
+      setErrorMsg(`File is ${fmtFileSize(file.size)} — Vercel limits uploads to ~4MB. Try compressing the PDF or splitting it into smaller files.`)
+      return
+    }
+
     setSelectedFile({ name: file.name, size: file.size })
     setPhase('uploading')
     setErrorMsg('')
@@ -282,10 +290,21 @@ export default function IngestPanel() {
       const res = await fetch('/api/extract', { method: 'POST', body: fd, signal: controller.signal })
       clearTimeout(analyzeTimerRef.current!)
 
-      const data = await res.json()
+      let data: Record<string, unknown>
+      try {
+        data = await res.json()
+      } catch {
+        // Non-JSON response — likely a Vercel infrastructure error (413, 504, etc.)
+        const statusText = res.status === 413 ? 'File too large for Vercel (max ~4MB). Compress the PDF and try again.'
+          : res.status === 504 ? 'Request timed out. Try a smaller file.'
+          : `Server error (HTTP ${res.status}). Try again.`
+        setErrorMsg(statusText)
+        setPhase('error')
+        return
+      }
 
       if (!res.ok) {
-        setErrorMsg(data.error ?? 'Extraction failed')
+        setErrorMsg((data.error as string) ?? 'Extraction failed')
         setPhase('error')
         return
       }
