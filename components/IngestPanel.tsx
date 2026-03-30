@@ -260,14 +260,6 @@ export default function IngestPanel() {
   }, [phase])
 
   async function handleFileSelect(file: File) {
-    // Warn before uploading files that will likely hit Vercel's 4.5MB body limit
-    if (file.size > 4 * 1024 * 1024) {
-      setSelectedFile({ name: file.name, size: file.size })
-      setPhase('error')
-      setErrorMsg(`File is ${fmtFileSize(file.size)} — Vercel limits uploads to ~4MB. Try compressing the PDF or splitting it into smaller files.`)
-      return
-    }
-
     setSelectedFile({ name: file.name, size: file.size })
     setPhase('uploading')
     setErrorMsg('')
@@ -295,7 +287,7 @@ export default function IngestPanel() {
         data = await res.json()
       } catch {
         // Non-JSON response — likely a Vercel infrastructure error (413, 504, etc.)
-        const statusText = res.status === 413 ? 'File too large for Vercel (max ~4MB). Compress the PDF and try again.'
+        const statusText = res.status === 413 ? 'File too large for cloud processing — try a smaller file or use manual entry.'
           : res.status === 504 ? 'Request timed out. Try a smaller file.'
           : `Server error (HTTP ${res.status}). Try again.`
         setErrorMsg(statusText)
