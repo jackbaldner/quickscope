@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react'
 import type { MetricRecord } from '@/app/generated/prisma/client'
 import { GENRES, PLATFORMS, STAGES } from '@/lib/constants'
 
-const PCT = (v: number | null | undefined) => v != null ? `${(v * 100).toFixed(1)}%` : '—'
+const PCT = (v: number | null | undefined) => v != null ? `${v.toFixed(1)}%` : '—'
 const USD = (v: number | null | undefined) => v != null ? `$${v.toFixed(2)}` : '—'
 
 interface Props {

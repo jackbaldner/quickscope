@@ -4,6 +4,23 @@ export const claude = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 })
 
+function parseJsonResponse(text: string): unknown {
+  // Try direct parse
+  try { return JSON.parse(text) } catch {}
+  // Strip code fences
+  const stripped = text.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
+  try { return JSON.parse(stripped) } catch {}
+  // Find outermost JSON object or array (handles preamble text)
+  const objStart = text.indexOf('{')
+  const arrStart = text.indexOf('[')
+  const start = objStart === -1 ? arrStart : arrStart === -1 ? objStart : Math.min(objStart, arrStart)
+  const end = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'))
+  if (start !== -1 && end > start) {
+    try { return JSON.parse(text.slice(start, end + 1)) } catch {}
+  }
+  return null
+}
+
 export interface ExtractedMetrics {
   companyName?: string
   genre?: string
@@ -94,13 +111,9 @@ export async function extractMetricsFromImage(
   })
 
   const text = response.content[0].type === 'text' ? response.content[0].text : ''
-  try {
-    const cleaned = text.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
-    const parsed = JSON.parse(cleaned)
-    return Array.isArray(parsed) ? parsed : [parsed]
-  } catch {
-    return []
-  }
+  const parsed = parseJsonResponse(text)
+  if (!parsed) return []
+  return Array.isArray(parsed) ? parsed : [parsed]
 }
 
 export async function extractMetricsFromText(text: string): Promise<ExtractedMetrics[]> {
@@ -116,13 +129,9 @@ export async function extractMetricsFromText(text: string): Promise<ExtractedMet
   })
 
   const responseText = response.content[0].type === 'text' ? response.content[0].text : ''
-  try {
-    const cleaned = responseText.replace(/^```(?:json)?\n?/m, '').replace(/\n?```$/m, '').trim()
-    const parsed = JSON.parse(cleaned)
-    return Array.isArray(parsed) ? parsed : [parsed]
-  } catch {
-    return []
-  }
+  const parsed = parseJsonResponse(responseText)
+  if (!parsed) return []
+  return Array.isArray(parsed) ? parsed : [parsed]
 }
 
 export interface QueryResult {
