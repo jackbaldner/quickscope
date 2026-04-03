@@ -1,11 +1,29 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import type { MetricRecord } from '@/app/generated/prisma/client'
 import { GENRES, PLATFORMS, STAGES } from '@/lib/constants'
 
 const PCT = (v: number | null | undefined) => v != null ? `${v.toFixed(1)}%` : '—'
 const USD = (v: number | null | undefined) => v != null ? `$${v.toFixed(2)}` : '—'
+
+const NUMERIC_FIELDS = new Set([
+  'd1Retention', 'd3Retention', 'd7Retention', 'd14Retention', 'd30Retention',
+  'd60Retention', 'd90Retention', 'd7Roas', 'd14Roas', 'd30Roas', 'd60Roas',
+  'd90Roas', 'cpi', 'ltv', 'uaSpend', 'revenue', 'arpu',
+])
+
+const SELECT_OPTIONS: Record<string, readonly string[]> = {
+  genre: GENRES,
+  platform: PLATFORMS,
+  stage: STAGES,
+}
+
+interface EditState {
+  id: string
+  field: string
+  value: string
+}
 
 interface Props {
   initialRecords: MetricRecord[]
@@ -45,6 +63,76 @@ export default function BrowseTable({ initialRecords }: Props) {
   const [filters, setFilters] = useState({ genre: '', platform: '', stage: '' })
   const [loading, setLoading] = useState(false)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [editing, setEditing] = useState<EditState | null>(null)
+  const [toast, setToast] = useState<{ msg: string; ok: boolean } | null>(null)
+  const isSavingRef = useRef(false)
+  const inputRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null)
+
+  useEffect(() => {
+    if (editing && inputRef.current) {
+      inputRef.current.focus()
+      if (inputRef.current instanceof HTMLInputElement) {
+        inputRef.current.select()
+      }
+    }
+  }, [editing?.id, editing?.field])
+
+  function showToast(msg: string, ok: boolean) {
+    setToast({ msg, ok })
+    setTimeout(() => setToast(null), 2500)
+  }
+
+  function startEdit(id: string, field: string, rawValue: unknown) {
+    if (isSavingRef.current) return
+    const value = rawValue == null ? '' : String(rawValue)
+    setEditing({ id, field, value })
+  }
+
+  async function saveEdit() {
+    if (!editing || isSavingRef.current) return
+    isSavingRef.current = true
+
+    let parsed: string | number | null = editing.value === '' ? null : editing.value
+    if (NUMERIC_FIELDS.has(editing.field) && parsed !== null) {
+      const n = parseFloat(String(parsed))
+      if (isNaN(n)) {
+        showToast('Invalid number', false)
+        isSavingRef.current = false
+        setEditing(null)
+        return
+      }
+      parsed = n
+    }
+
+    const { id, field } = editing
+    setEditing(null)
+
+    try {
+      const res = await fetch(`/api/metrics?id=${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [field]: parsed }),
+      })
+      if (!res.ok) throw new Error('Server error')
+      const data = await res.json()
+      setRecords(prev => prev.map(r => r.id === id ? { ...r, ...data.record } : r))
+      showToast('Saved', true)
+    } catch {
+      showToast('Save failed', false)
+    } finally {
+      isSavingRef.current = false
+    }
+  }
+
+  function cancelEdit() {
+    if (isSavingRef.current) return
+    setEditing(null)
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Enter') { e.preventDefault(); saveEdit() }
+    if (e.key === 'Escape') cancelEdit()
+  }
 
   const fetchRecords = useCallback(async (f: typeof filters) => {
     setLoading(true)
@@ -101,8 +189,125 @@ export default function BrowseTable({ initialRecords }: Props) {
     color: 'var(--text-primary)',
   }
 
+  const EDIT_INPUT: React.CSSProperties = {
+    background: 'var(--bg-elevated)',
+    border: '1px solid var(--accent)',
+    borderRadius: '4px',
+    color: 'var(--text-primary)',
+    fontSize: '12px',
+    padding: '3px 7px',
+    outline: 'none',
+    width: '100%',
+    minWidth: '70px',
+    fontFamily: 'inherit',
+    boxSizing: 'border-box',
+  }
+
+  function cell(
+    r: MetricRecord,
+    field: string,
+    display: React.ReactNode,
+    rawValue: unknown,
+    style: React.CSSProperties,
+    align?: 'right'
+  ) {
+    const isEditing = editing?.id === r.id && editing?.field === field
+    const isSelect = field in SELECT_OPTIONS
+
+    if (isEditing) {
+      const opts = SELECT_OPTIONS[field] ?? []
+      return (
+        <td key={field} style={{ ...style, padding: '5px 8px', background: 'rgba(88,166,255,0.08)' }}>
+          {isSelect ? (
+            <select
+              ref={(el) => { inputRef.current = el }}
+              value={editing.value}
+              onChange={e => setEditing({ ...editing, value: e.target.value })}
+              onBlur={saveEdit}
+              onKeyDown={onKeyDown}
+              style={{ ...EDIT_INPUT, cursor: 'pointer', paddingRight: '4px' }}
+            >
+              <option value="">—</option>
+              {opts.map(o => <option key={o} value={o}>{o}</option>)}
+            </select>
+          ) : (
+            <input
+              ref={(el) => { inputRef.current = el }}
+              type={NUMERIC_FIELDS.has(field) ? 'number' : 'text'}
+              value={editing.value}
+              onChange={e => setEditing({ ...editing, value: e.target.value })}
+              onBlur={saveEdit}
+              onKeyDown={onKeyDown}
+              step={NUMERIC_FIELDS.has(field) ? 'any' : undefined}
+              style={{
+                ...EDIT_INPUT,
+                textAlign: align ?? 'left',
+                fontFamily: NUMERIC_FIELDS.has(field) ? 'var(--font-geist-mono)' : 'inherit',
+              }}
+            />
+          )}
+        </td>
+      )
+    }
+
+    return (
+      <td
+        key={field}
+        className="editable-cell"
+        style={{ ...style, position: 'relative' }}
+        onClick={() => startEdit(r.id, field, rawValue)}
+        title="Click to edit"
+      >
+        {display}
+        <span className="edit-hint" style={{
+          opacity: 0,
+          position: 'absolute',
+          right: 4,
+          top: '50%',
+          transform: 'translateY(-50%)',
+          fontSize: '9px',
+          color: 'var(--text-muted)',
+          transition: 'opacity 0.1s',
+          pointerEvents: 'none',
+          lineHeight: 1,
+        }}>✏</span>
+      </td>
+    )
+  }
+
   return (
-    <div>
+    <div style={{ position: 'relative' }}>
+      <style>{`
+        .editable-cell { cursor: pointer; }
+        .editable-cell:hover { background: rgba(88, 166, 255, 0.05) !important; }
+        .editable-cell:hover .edit-hint { opacity: 1 !important; }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      `}</style>
+
+      {/* Toast */}
+      {toast && (
+        <div style={{
+          position: 'fixed',
+          bottom: 24,
+          right: 24,
+          zIndex: 1000,
+          background: toast.ok ? 'rgba(63,185,80,0.15)' : 'rgba(248,81,73,0.15)',
+          border: `1px solid ${toast.ok ? 'rgba(63,185,80,0.4)' : 'rgba(248,81,73,0.4)'}`,
+          color: toast.ok ? '#3fb950' : '#f85149',
+          borderRadius: '8px',
+          padding: '10px 16px',
+          fontSize: '13px',
+          fontWeight: 500,
+          boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
+          animation: 'toastIn 0.15s ease',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '6px',
+        }}>
+          {toast.ok ? '✓' : '✕'} {toast.msg}
+        </div>
+      )}
+
       {/* Filters */}
       <div style={{ display: 'flex', gap: '10px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
         <select value={filters.genre} onChange={(e) => handleFilter('genre', e.target.value)} style={SELECT_STYLE}>
@@ -157,30 +362,43 @@ export default function BrowseTable({ initialRecords }: Props) {
                 <tr
                   key={r.id}
                   style={{ transition: 'background 0.1s' }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-hover)')}
+                  onMouseEnter={(e) => { if (!e.currentTarget.querySelector(':focus')) e.currentTarget.style.background = 'var(--bg-hover)' }}
                   onMouseLeave={(e) => (e.currentTarget.style.background = '')}
                 >
-                  <td style={{ ...TD, color: 'var(--text-primary)', fontWeight: 500, maxWidth: '160px' }}>
+                  {cell(r, 'companyName',
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: 'block' }}>
                       {r.companyName ?? <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>unnamed</span>}
-                    </span>
-                  </td>
-                  <td style={TD}>
-                    {r.genre}
-                    {r.subgenre && <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}> /{r.subgenre}</span>}
-                  </td>
-                  <td style={TD}>{r.platform ?? '—'}</td>
-                  <td style={{ ...TD }}>{r.stage ? stageChip(r.stage) : <span style={{ color: 'var(--text-muted)' }}>—</span>}</td>
-                  <td style={MONO}>{PCT(r.d1Retention)}</td>
-                  <td style={MONO}>{PCT(r.d7Retention)}</td>
-                  <td style={MONO}>{PCT(r.d30Retention)}</td>
-                  <td style={MONO}>{PCT(r.d7Roas)}</td>
-                  <td style={MONO}>{PCT(r.d30Roas)}</td>
-                  <td style={MONO}>{USD(r.cpi)}</td>
-                  <td style={MONO}>{USD(r.ltv)}</td>
-                  <td style={MONO}>
-                    {r.uaSpend != null ? `$${(r.uaSpend / 1000).toFixed(0)}K` : '—'}
-                  </td>
+                    </span>,
+                    r.companyName,
+                    { ...TD, color: 'var(--text-primary)', fontWeight: 500, maxWidth: '160px' }
+                  )}
+                  {cell(r, 'genre',
+                    <>
+                      {r.genre}
+                      {r.subgenre && <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}> /{r.subgenre}</span>}
+                    </>,
+                    r.genre,
+                    TD
+                  )}
+                  {cell(r, 'platform', r.platform ?? '—', r.platform, TD)}
+                  {cell(r, 'stage',
+                    r.stage ? stageChip(r.stage) : <span style={{ color: 'var(--text-muted)' }}>—</span>,
+                    r.stage,
+                    TD
+                  )}
+                  {cell(r, 'd1Retention', PCT(r.d1Retention), r.d1Retention, MONO, 'right')}
+                  {cell(r, 'd7Retention', PCT(r.d7Retention), r.d7Retention, MONO, 'right')}
+                  {cell(r, 'd30Retention', PCT(r.d30Retention), r.d30Retention, MONO, 'right')}
+                  {cell(r, 'd7Roas', PCT(r.d7Roas), r.d7Roas, MONO, 'right')}
+                  {cell(r, 'd30Roas', PCT(r.d30Roas), r.d30Roas, MONO, 'right')}
+                  {cell(r, 'cpi', USD(r.cpi), r.cpi, MONO, 'right')}
+                  {cell(r, 'ltv', USD(r.ltv), r.ltv, MONO, 'right')}
+                  {cell(r, 'uaSpend',
+                    r.uaSpend != null ? `$${(r.uaSpend / 1000).toFixed(0)}K` : '—',
+                    r.uaSpend,
+                    MONO,
+                    'right'
+                  )}
                   <td style={{ ...TD, fontSize: '11px', color: 'var(--text-muted)' }}>{r.sourceType ?? '—'}</td>
                   <td style={{ ...TD, padding: '11px 10px' }}>
                     <button
