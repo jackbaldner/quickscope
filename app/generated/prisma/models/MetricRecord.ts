@@ -82,6 +82,7 @@ export type MetricRecordMinAggregateOutputType = {
   updatedAt: Date | null
   companyName: string | null
   companySlug: string | null
+  gameName: string | null
   genre: string | null
   subgenre: string | null
   platform: string | null
@@ -122,6 +123,7 @@ export type MetricRecordMaxAggregateOutputType = {
   updatedAt: Date | null
   companyName: string | null
   companySlug: string | null
+  gameName: string | null
   genre: string | null
   subgenre: string | null
   platform: string | null
@@ -162,6 +164,7 @@ export type MetricRecordCountAggregateOutputType = {
   updatedAt: number
   companyName: number
   companySlug: number
+  gameName: number
   genre: number
   subgenre: number
   platform: number
@@ -254,6 +257,7 @@ export type MetricRecordMinAggregateInputType = {
   updatedAt?: true
   companyName?: true
   companySlug?: true
+  gameName?: true
   genre?: true
   subgenre?: true
   platform?: true
@@ -294,6 +298,7 @@ export type MetricRecordMaxAggregateInputType = {
   updatedAt?: true
   companyName?: true
   companySlug?: true
+  gameName?: true
   genre?: true
   subgenre?: true
   platform?: true
@@ -334,6 +339,7 @@ export type MetricRecordCountAggregateInputType = {
   updatedAt?: true
   companyName?: true
   companySlug?: true
+  gameName?: true
   genre?: true
   subgenre?: true
   platform?: true
@@ -461,6 +467,7 @@ export type MetricRecordGroupByOutputType = {
   updatedAt: Date
   companyName: string | null
   companySlug: string | null
+  gameName: string | null
   genre: string
   subgenre: string | null
   platform: string | null
@@ -524,6 +531,7 @@ export type MetricRecordWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"MetricRecord"> | Date | string
   companyName?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   companySlug?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
+  gameName?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   genre?: Prisma.StringFilter<"MetricRecord"> | string
   subgenre?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   platform?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
@@ -564,6 +572,7 @@ export type MetricRecordOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   companyName?: Prisma.SortOrderInput | Prisma.SortOrder
   companySlug?: Prisma.SortOrderInput | Prisma.SortOrder
+  gameName?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrder
   subgenre?: Prisma.SortOrderInput | Prisma.SortOrder
   platform?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -607,6 +616,7 @@ export type MetricRecordWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"MetricRecord"> | Date | string
   companyName?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   companySlug?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
+  gameName?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   genre?: Prisma.StringFilter<"MetricRecord"> | string
   subgenre?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
   platform?: Prisma.StringNullableFilter<"MetricRecord"> | string | null
@@ -647,6 +657,7 @@ export type MetricRecordOrderByWithAggregationInput = {
   updatedAt?: Prisma.SortOrder
   companyName?: Prisma.SortOrderInput | Prisma.SortOrder
   companySlug?: Prisma.SortOrderInput | Prisma.SortOrder
+  gameName?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrder
   subgenre?: Prisma.SortOrderInput | Prisma.SortOrder
   platform?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -695,6 +706,7 @@ export type MetricRecordScalarWhereWithAggregatesInput = {
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MetricRecord"> | Date | string
   companyName?: Prisma.StringNullableWithAggregatesFilter<"MetricRecord"> | string | null
   companySlug?: Prisma.StringNullableWithAggregatesFilter<"MetricRecord"> | string | null
+  gameName?: Prisma.StringNullableWithAggregatesFilter<"MetricRecord"> | string | null
   genre?: Prisma.StringWithAggregatesFilter<"MetricRecord"> | string
   subgenre?: Prisma.StringNullableWithAggregatesFilter<"MetricRecord"> | string | null
   platform?: Prisma.StringNullableWithAggregatesFilter<"MetricRecord"> | string | null
@@ -735,6 +747,7 @@ export type MetricRecordCreateInput = {
   updatedAt?: Date | string
   companyName?: string | null
   companySlug?: string | null
+  gameName?: string | null
   genre: string
   subgenre?: string | null
   platform?: string | null
@@ -775,6 +788,7 @@ export type MetricRecordUncheckedCreateInput = {
   updatedAt?: Date | string
   companyName?: string | null
   companySlug?: string | null
+  gameName?: string | null
   genre: string
   subgenre?: string | null
   platform?: string | null
@@ -815,6 +829,7 @@ export type MetricRecordUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companySlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.StringFieldUpdateOperationsInput | string
   subgenre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -855,6 +870,7 @@ export type MetricRecordUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companySlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.StringFieldUpdateOperationsInput | string
   subgenre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -895,6 +911,7 @@ export type MetricRecordCreateManyInput = {
   updatedAt?: Date | string
   companyName?: string | null
   companySlug?: string | null
+  gameName?: string | null
   genre: string
   subgenre?: string | null
   platform?: string | null
@@ -935,6 +952,7 @@ export type MetricRecordUpdateManyMutationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companySlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.StringFieldUpdateOperationsInput | string
   subgenre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -975,6 +993,7 @@ export type MetricRecordUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companySlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.StringFieldUpdateOperationsInput | string
   subgenre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   platform?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1015,6 +1034,7 @@ export type MetricRecordCountOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
   companySlug?: Prisma.SortOrder
+  gameName?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   subgenre?: Prisma.SortOrder
   platform?: Prisma.SortOrder
@@ -1080,6 +1100,7 @@ export type MetricRecordMaxOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
   companySlug?: Prisma.SortOrder
+  gameName?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   subgenre?: Prisma.SortOrder
   platform?: Prisma.SortOrder
@@ -1120,6 +1141,7 @@ export type MetricRecordMinOrderByAggregateInput = {
   updatedAt?: Prisma.SortOrder
   companyName?: Prisma.SortOrder
   companySlug?: Prisma.SortOrder
+  gameName?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   subgenre?: Prisma.SortOrder
   platform?: Prisma.SortOrder
@@ -1219,6 +1241,7 @@ export type MetricRecordSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   companyName?: boolean
   companySlug?: boolean
+  gameName?: boolean
   genre?: boolean
   subgenre?: boolean
   platform?: boolean
@@ -1259,6 +1282,7 @@ export type MetricRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   companyName?: boolean
   companySlug?: boolean
+  gameName?: boolean
   genre?: boolean
   subgenre?: boolean
   platform?: boolean
@@ -1299,6 +1323,7 @@ export type MetricRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   updatedAt?: boolean
   companyName?: boolean
   companySlug?: boolean
+  gameName?: boolean
   genre?: boolean
   subgenre?: boolean
   platform?: boolean
@@ -1339,6 +1364,7 @@ export type MetricRecordSelectScalar = {
   updatedAt?: boolean
   companyName?: boolean
   companySlug?: boolean
+  gameName?: boolean
   genre?: boolean
   subgenre?: boolean
   platform?: boolean
@@ -1373,7 +1399,7 @@ export type MetricRecordSelectScalar = {
   confidence?: boolean
 }
 
-export type MetricRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "companyName" | "companySlug" | "genre" | "subgenre" | "platform" | "geo" | "stage" | "measureDate" | "d1Retention" | "d3Retention" | "d7Retention" | "d14Retention" | "d30Retention" | "d60Retention" | "d90Retention" | "d7Roas" | "d14Roas" | "d30Roas" | "d60Roas" | "d90Roas" | "d180Roas" | "d365Roas" | "cpi" | "ltv" | "dau" | "mau" | "uaSpend" | "revenue" | "arpu" | "sourceFile" | "sourceType" | "notes" | "extractedBy" | "confidence", ExtArgs["result"]["metricRecord"]>
+export type MetricRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "companyName" | "companySlug" | "gameName" | "genre" | "subgenre" | "platform" | "geo" | "stage" | "measureDate" | "d1Retention" | "d3Retention" | "d7Retention" | "d14Retention" | "d30Retention" | "d60Retention" | "d90Retention" | "d7Roas" | "d14Roas" | "d30Roas" | "d60Roas" | "d90Roas" | "d180Roas" | "d365Roas" | "cpi" | "ltv" | "dau" | "mau" | "uaSpend" | "revenue" | "arpu" | "sourceFile" | "sourceType" | "notes" | "extractedBy" | "confidence", ExtArgs["result"]["metricRecord"]>
 
 export type $MetricRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MetricRecord"
@@ -1384,6 +1410,7 @@ export type $MetricRecordPayload<ExtArgs extends runtime.Types.Extensions.Intern
     updatedAt: Date
     companyName: string | null
     companySlug: string | null
+    gameName: string | null
     genre: string
     subgenre: string | null
     platform: string | null
@@ -1844,6 +1871,7 @@ export interface MetricRecordFieldRefs {
   readonly updatedAt: Prisma.FieldRef<"MetricRecord", 'DateTime'>
   readonly companyName: Prisma.FieldRef<"MetricRecord", 'String'>
   readonly companySlug: Prisma.FieldRef<"MetricRecord", 'String'>
+  readonly gameName: Prisma.FieldRef<"MetricRecord", 'String'>
   readonly genre: Prisma.FieldRef<"MetricRecord", 'String'>
   readonly subgenre: Prisma.FieldRef<"MetricRecord", 'String'>
   readonly platform: Prisma.FieldRef<"MetricRecord", 'String'>

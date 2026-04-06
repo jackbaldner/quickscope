@@ -602,7 +602,8 @@ export default function IngestPanel() {
                     </h3>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '10px' }}>
                       {[
-                        { key: 'companyName', label: 'Company', type: 'text', placeholder: 'Game/company name' },
+                        { key: 'companyName', label: 'Company', type: 'text', placeholder: 'Studio/company name' },
+                        { key: 'gameName', label: 'Game Name', type: 'text', placeholder: 'Specific game title' },
                         { key: 'genre', label: 'Genre', type: 'select', options: ['', ...GENRES] },
                         { key: 'platform', label: 'Platform', type: 'select', options: ['', ...PLATFORMS] },
                         { key: 'stage', label: 'Stage', type: 'select', options: ['', ...STAGES] },
@@ -745,6 +746,12 @@ export default function IngestPanel() {
                     <label style={LABEL_STYLE}>Company Name</label>
                     <input type="text" value={form.companyName ?? ''} onChange={(e) => setField('companyName', e.target.value)}
                       placeholder="Supercell, Zynga..." style={INPUT_STYLE}
+                      onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')} onBlur={(e) => (e.target.style.borderColor = 'var(--border)')} />
+                  </div>
+                  <div>
+                    <label style={LABEL_STYLE}>Game Name</label>
+                    <input type="text" value={form.gameName ?? ''} onChange={(e) => setField('gameName', e.target.value)}
+                      placeholder="Clash of Clans, Candy Crush..." style={INPUT_STYLE}
                       onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')} onBlur={(e) => (e.target.style.borderColor = 'var(--border)')} />
                   </div>
                   <div>

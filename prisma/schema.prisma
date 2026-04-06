@@ -20,6 +20,7 @@ model MetricRecord {
   // Company info (anonymized in query output)
   companyName   String?
   companySlug   String?
+  gameName      String?
 
   // Classification
   genre         String

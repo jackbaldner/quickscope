@@ -74,6 +74,7 @@ export const MetricRecordScalarFieldEnum = {
   updatedAt: 'updatedAt',
   companyName: 'companyName',
   companySlug: 'companySlug',
+  gameName: 'gameName',
   genre: 'genre',
   subgenre: 'subgenre',
   platform: 'platform',

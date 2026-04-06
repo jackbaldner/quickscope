@@ -638,7 +638,13 @@ export default function BenchmarkPanel() {
                     <div>
                       <label style={LABEL_STYLE}>Company Name</label>
                       <input type="text" value={form.companyName ?? ''} onChange={e => setField('companyName', e.target.value)}
-                        placeholder="Game or company name" style={INPUT_STYLE}
+                        placeholder="Studio/company name" style={INPUT_STYLE}
+                        onFocus={e => (e.target.style.borderColor = 'var(--accent)')} onBlur={e => (e.target.style.borderColor = 'var(--border)')} />
+                    </div>
+                    <div>
+                      <label style={LABEL_STYLE}>Game Name</label>
+                      <input type="text" value={form.gameName ?? ''} onChange={e => setField('gameName', e.target.value)}
+                        placeholder="Specific game title" style={INPUT_STYLE}
                         onFocus={e => (e.target.style.borderColor = 'var(--accent)')} onBlur={e => (e.target.style.borderColor = 'var(--border)')} />
                     </div>
                     <div>

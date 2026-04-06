@@ -23,6 +23,7 @@ function parseJsonResponse(text: string): unknown {
 
 export interface ExtractedMetrics {
   companyName?: string
+  gameName?: string
   genre?: string
   subgenre?: string
   platform?: string
@@ -68,7 +69,8 @@ const SUBGENRE_OPTIONS: Record<string, string[]> = {
 const EXTRACTION_PROMPT = `You are a gaming industry data analyst. Extract all mobile game performance metrics from the provided image/document.
 
 Return a JSON object with these exact keys (omit any you can't find):
-- companyName: string (game or company name if visible)
+- companyName: string (company/studio name if visible)
+- gameName: string (the specific game title if visible)
 - genre: one of ${GENRE_OPTIONS.join(', ')}
 - subgenre: one of the relevant subgenres
 - platform: "iOS", "Android", or "Both"
@@ -156,7 +158,15 @@ Return JSON with:
 - explanation: brief description of what the query is asking for
 
 Valid genres: ${GENRE_OPTIONS.join(', ')}
-Valid metrics: d1Retention, d7Retention, d30Retention, d7Roas, d30Roas, d90Roas, cpi, ltv, dau, mau, uaSpend, revenue, arpu
+Valid metrics: d1Retention, d7Retention, d14Retention, d30Retention, d60Retention, d90Retention, d7Roas, d30Roas, d90Roas, cpi, ltv, dau, mau, uaSpend, revenue, arpu
+
+CRITICAL: If the user mentions a specific game genre (e.g. "puzzle", "casual", "strategy", "RPG", "shooter", "sports", "casino", "card"), you MUST include that genre as the "genre" filter using the exact valid genre name (case-sensitive). Never omit the genre filter when a genre is clearly mentioned.
+
+Examples:
+- "best puzzle D1 retention" → filters: { genre: "Puzzle", metrics: ["d1Retention"] }
+- "casual game CPI benchmarks" → filters: { genre: "Casual", metrics: ["cpi"] }
+- "top RPG games by LTV" → filters: { genre: "RPG", metrics: ["ltv"] }
+- "D30 retention across all games" → filters: { metrics: ["d30Retention"] } (no genre — user didn't specify one)
 
 Return valid JSON only.`
 
@@ -216,12 +226,12 @@ export async function parseNLQuery(query: string): Promise<QueryResult> {
   })
 
   const text = response.content[0].type === 'text' ? response.content[0].text : '{}'
-  try {
-    return JSON.parse(text)
-  } catch {
-    return {
-      filters: { metrics: [] },
-      explanation: query,
-    }
+  const parsed = parseJsonResponse(text) as QueryResult | null
+  if (parsed && typeof parsed === 'object' && 'filters' in parsed) {
+    return parsed
+  }
+  return {
+    filters: { metrics: [] },
+    explanation: query,
   }
 }

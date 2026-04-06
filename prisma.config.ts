@@ -11,6 +11,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
+    url: tursoUrl,
     adapter: () => new PrismaLibSql({
       url: tursoUrl,
       authToken: tursoAuthToken,
