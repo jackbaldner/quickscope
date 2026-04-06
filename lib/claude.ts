@@ -150,6 +150,10 @@ export interface QueryResult {
   explanation: string
 }
 
+const SUBGENRE_DISPLAY = Object.entries(SUBGENRE_OPTIONS)
+  .map(([g, subs]) => `${g}: ${subs.join(', ')}`)
+  .join(' | ')
+
 const QUERY_SYSTEM = `You are a gaming analytics query parser for Griffin Gaming Partners.
 Parse natural language queries into structured filters for a mobile gaming metrics database.
 
@@ -158,15 +162,19 @@ Return JSON with:
 - explanation: brief description of what the query is asking for
 
 Valid genres: ${GENRE_OPTIONS.join(', ')}
+Valid subgenres (use EXACT spelling including hyphens): ${SUBGENRE_DISPLAY}
 Valid metrics: d1Retention, d7Retention, d14Retention, d30Retention, d60Retention, d90Retention, d7Roas, d30Roas, d90Roas, cpi, ltv, dau, mau, uaSpend, revenue, arpu
 
-CRITICAL: If the user mentions a specific game genre (e.g. "puzzle", "casual", "strategy", "RPG", "shooter", "sports", "casino", "card"), you MUST include that genre as the "genre" filter using the exact valid genre name (case-sensitive). Never omit the genre filter when a genre is clearly mentioned.
+CRITICAL: If the user mentions a specific game genre, include it as the "genre" filter using the exact valid genre name (case-sensitive).
+CRITICAL: If the user mentions a subgenre, include it as the "subgenre" filter using the EXACT valid subgenre name with correct hyphenation (e.g. "Merge-2" not "Merge 2", "Match-3" not "Match 3", "Tower Defense" not "Tower-Defense").
 
 Examples:
 - "best puzzle D1 retention" → filters: { genre: "Puzzle", metrics: ["d1Retention"] }
+- "best merge 2 retention" → filters: { genre: "Puzzle", subgenre: "Merge-2", metrics: ["d1Retention", "d7Retention", "d30Retention"] }
+- "match 3 games CPI" → filters: { genre: "Puzzle", subgenre: "Match-3", metrics: ["cpi"] }
 - "casual game CPI benchmarks" → filters: { genre: "Casual", metrics: ["cpi"] }
 - "top RPG games by LTV" → filters: { genre: "RPG", metrics: ["ltv"] }
-- "D30 retention across all games" → filters: { metrics: ["d30Retention"] } (no genre — user didn't specify one)
+- "D30 retention across all games" → filters: { metrics: ["d30Retention"] }
 
 Return valid JSON only.`
 
