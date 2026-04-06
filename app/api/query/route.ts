@@ -62,19 +62,12 @@ export async function POST(request: Request) {
 
   const stats = computeStats(records, metricKeys)
 
-  // Anonymize company names
-  const anonymized = records.map((r, i) => ({
-    ...r,
-    companyName: `Company ${String.fromCharCode(65 + (i % 26))}`,
-    companySlug: undefined,
-  }))
-
   return Response.json({
     explanation,
     filters,
     count: records.length,
     stats,
-    records: anonymized,
+    records,
   })
 }
 
