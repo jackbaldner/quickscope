@@ -23,7 +23,6 @@ export async function POST(request: Request) {
   // Build Prisma where clause
   const where: Record<string, unknown> = {}
   if (filters.genre) where.genre = filters.genre
-  if (filters.subgenre) where.subgenre = filters.subgenre
   if (filters.platform) where.platform = filters.platform
   if (filters.geo) where.geo = filters.geo
   if (filters.stage) where.stage = filters.stage
@@ -34,10 +33,27 @@ export async function POST(request: Request) {
     }
   }
 
-  const records = await prisma.metricRecord.findMany({
+  // Subgenre filtering done in JS for reliable fuzzy matching across DB adapters.
+  // Normalise by lowercasing and replacing hyphens/underscores with spaces so
+  // "Merge 2", "merge-2", and "Merge-2" all match the stored value "Merge-2".
+  const normalize = (s: string) => s.toLowerCase().replace(/[-_]/g, ' ').trim()
+
+  let records = await prisma.metricRecord.findMany({
     where,
     orderBy: { createdAt: 'desc' },
   })
+
+  if (filters.subgenre) {
+    const needle = normalize(filters.subgenre)
+    const filtered = records.filter(
+      (r) => r.subgenre && normalize(r.subgenre).includes(needle)
+    )
+    if (filtered.length > 0) {
+      records = filtered
+    } else {
+      explanation += ` (no subgenre match for "${filters.subgenre}", showing all ${filters.genre ?? ''} results)`
+    }
+  }
 
   // Compute percentile stats for requested metrics
   const metricKeys = filters.metrics?.length
